@@ -1,0 +1,152 @@
+openapi: 3.1.0
+info:
+  title: Book Store Inventory API
+  description: API สำหรับจัดการสต็อกหนังสือและรายการหนังสือภายในร้าน
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8000
+    description: Local Development Server
+
+paths:
+  /books:
+    get:
+      summary: ดึงรายการหนังสือทั้งหมด (สรุป)
+      description: ส่งคืนรายการหนังสือในรูปแบบย่อ พร้อมราคาที่จัดรูปแบบแล้ว (priceDisplay)
+      parameters:
+        - name: search
+          in: query
+          description: ค้นหาหนังสือโดยชื่อหรือหมวดหมู่
+          schema:
+            type: string
+        - name: sort
+          in: query
+          description: เรียงลำดับโดยฟิลด์ (name, price, category, stock)
+          schema:
+            type: string
+        - name: order
+          in: query
+          description: ลำดับการเรียง (asc หรือ desc)
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: asc
+      responses:
+        '200':
+          description: สำเร็จ
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookSummary'
+    post:
+      summary: เพิ่มหนังสือใหม่
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookInput'
+      responses:
+        '201':
+          description: สร้างหนังสือใหม่สำเร็จ
+        '400':
+          description: ข้อมูลไม่ครบถ้วน (เช่น ลืมใส่ชื่อหรือราคา)
+
+  /books/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: รหัส ID ของหนังสือ
+        schema:
+          type: integer
+    get:
+      summary: ดูรายละเอียดหนังสือรายเล่ม
+      responses:
+        '200':
+          description: พบข้อมูลหนังสือ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookFull'
+        '404':
+          description: ไม่พบหนังสือรหัสนี้ในระบบ
+    put:
+      summary: แก้ไขข้อมูลหนังสือ
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookInput'
+      responses:
+        '200':
+          description: อัปเดตข้อมูลสำเร็จ
+        '404':
+          description: ไม่พบหนังสือที่ต้องการแก้ไข
+    delete:
+      summary: ลบหนังสือออกจากสต็อก
+      responses:
+        '200':
+          description: ลบข้อมูลสำเร็จ
+        '404':
+          description: ไม่พบหนังสือที่ต้องการลบ
+
+components:
+  schemas:
+    BookSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Iron Man"
+        category:
+          type: string
+          example: "Action"
+        priceDisplay:
+          type: string
+          example: "฿550"
+
+    BookFull:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        stock:
+          type: integer
+      example:
+        id: 1
+        name: "Iron Man"
+        category: "Action"
+        price: 550
+        stock: 10
+
+    BookInput:
+      type: object
+      required:
+        - name
+        - price
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        price:
+          type: number
+        stock:
+          type: integer
+      example:
+        name: "Biology"
+        category: "Information"
+        price: 1200
+        stock: 5
